@@ -1,6 +1,5 @@
 # FitManager - Gym Management System 🏋️‍♂
 
-  ![Dashboard Preview](DOC/screenshots/Dashboard.png)
 
 **FitManager** is a comprehensive web application for managing gym operations, built with **Python (Flask)** and **PostgreSQL**.
 
