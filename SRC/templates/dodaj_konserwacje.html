@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Zgłoś Awarię</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Zgłoszenie Konserwacji / Awarii</h2>
+        <a href="/" class="btn btn-outline-secondary">🏠 Menu</a>
+    </div>
+
+    <form method="POST" class="card p-4 shadow-sm" style="max-width: 600px;">
+        <div class="mb-3">
+            <label class="form-label">Wybierz uszkodzony sprzęt</label>
+            <select class="form-select" name="id_egzemplarza" required>
+                <option value="" disabled selected>-- Wybierz z listy --</option>
+                {% for e in egzemplarze %}
+                <option value="{{ e[0] }}">
+                    #{{ e[0] }} {{ e[1] }} ({{ e[2] }}) - S/N: {{ e[3] }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Data Zgłoszenia</label>
+            <input type="date" class="form-control" name="data_zgloszenia" id="data_zgloszenia" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Opis Usterki</label>
+            <textarea class="form-control" name="opis_usterki" rows="3" required></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Przewidywany koszt naprawy (PLN)</label>
+            <input type="number" step="0.01" class="form-control" name="koszt_naprawy" required>
+        </div>
+
+        <button type="submit" class="btn btn-warning w-100">Zgłoś do serwisu</button>
+    </form>
+
+    <script>
+        // Automatyczna dzisiejsza data
+        document.getElementById('data_zgloszenia').valueAsDate = new Date();
+    </script>
+</body>
+</html>

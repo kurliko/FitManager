@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Wystąpił błąd{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8">
+        <div class="card border-danger shadow">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="bi bi-exclamation-octagon-fill"></i> Wystąpił błąd</h4>
+            </div>
+            <div class="card-body text-center p-5">
+                
+                <h5 class="card-text text-danger mb-4">{{ komunikat | safe }}</h5>
+                
+                <hr>
+                
+                <div class="d-flex justify-content-center gap-3">
+                    <button onclick="history.back()" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Popraw dane
+                    </button>
+                    
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-danger">
+                        <i class="bi bi-house"></i> Wróć do menu
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

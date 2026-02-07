@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Kreator Umowy</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .price-tag { font-size: 2.5rem; font-weight: bold; color: #0d6efd; }
+        .summary-box { background: #f8f9fa; padding: 20px; border-radius: 10px; border: 1px solid #dee2e6; }
+        /* Wyróżnienie opcji dodawania nowego klienta */
+        .option-new { background-color: #d1e7dd; color: #0f5132; font-weight: bold; }
+    </style>
+</head>
+<body class="container mt-5">
+    <h2>Kreator Nowej Umowy</h2>
+    <a href="/" class="btn btn-outline-secondary">🏠 Menu Główne</a>
+    
+    <form method="POST" action="/dodaj_umowe">
+        <div class="row">
+            <div class="col-md-7">
+                <div class="card p-4 shadow-sm">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Wybierz Klienta</label>
+                        <select class="form-select" id="select_klienta" name="id_klienta" required onchange="checkNewClient()">
+                            <option value="" disabled selected>-- Szukaj na liście --</option>
+                            
+                            {% for k in klienci %}
+                            <option value="{{ k[0] }}">{{ k[2] }} {{ k[1] }}</option>
+                            {% endfor %}
+                            
+                            <option value="NEW" class="option-new">➕ Zarejestruj nowego klienta...</option>
+                        </select>
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-3">
+                        <label class="form-label">Wybierz Lokalizację</label>
+                        <select class="form-select" id="id_lokalizacji" name="id_lokalizacji" required onchange="przelicz()">
+                            <option value="" disabled selected>-- Wybierz miasto --</option>
+                            
+                            {% for lok in lokalizacje %}
+                                <option value="{{ lok[0] }}" data-name="{{ lok[1] }}">
+                                    {{ lok[1] }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Wybierz "OPEN", aby karnet działał we wszystkich klubach. Dopłata +20%.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Długość trwania</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="okres_baza" id="okr7" value="7" onchange="przelicz()">
+                            <label class="btn btn-outline-primary" for="okr7">Tydzień</label>
+
+                            <input type="radio" class="btn-check" name="okres_baza" id="okr30" value="30" checked onchange="przelicz()">
+                            <label class="btn btn-outline-primary" for="okr30">Miesiąc</label>
+
+                            <input type="radio" class="btn-check" name="okres_baza" id="okr90" value="90" onchange="przelicz()">
+                            <label class="btn btn-outline-primary" for="okr90">3 Miesiące</label>
+
+                            <input type="radio" class="btn-check" name="okres_baza" id="okr365" value="365" onchange="przelicz()">
+                            <label class="btn btn-outline-primary" for="okr365">Rok</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Typ Klienta</label>
+                        <select class="form-select" id="typ_znizki" name="typ_znizki" onchange="przelicz()">
+                            <option value="normalny">Normalny</option>
+                            <option value="student">Student (-20%)</option>
+                            <option value="senior">Senior (-20%)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                    <div class="form-check p-3 border rounded bg-light">
+                        <input class="form-check-input" type="checkbox" id="is_promo" name="is_promo" onchange="przelicz()">
+                        <label class="form-check-label fw-bold text-danger" for="is_promo">
+                            🔥 Promocja Limitowana (-15%)
+                        </label>
+                        <div class="form-text small">Wymaga dostępności puli promocyjnej.</div>
+                    </div>
+                </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Data rozpoczęcia</label>
+                        <input type="date" class="form-control" name="data_zakupu" id="data_zakupu" required onchange="przelicz()">
+                        
+                        <div class="mt-2 p-2 bg-light border rounded text-center" id="box-data-koniec">
+                            📅 Data wygaśnięcia: <span id="txt-koniec" class="fw-bold text-primary">--.--.----</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="summary-box sticky-top" style="top: 20px;">
+                    <h4>Podsumowanie</h4>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <span>Cena bazowa:</span> <span id="txt-baza">--</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-success">
+                        <span>Zniżki/Dopłaty:</span> <span id="txt-extra">--</span>
+                    </div>
+                    <hr>
+                    <div class="text-center">
+                        <div class="price-tag" id="txt-total">0.00 zł</div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 btn-lg mt-4">Zatwierdź</button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <script>
+        document.getElementById('data_zakupu').valueAsDate = new Date();
+        
+        // Funkcja przekierowania dla nowego klienta
+        function checkNewClient() {
+            const select = document.getElementById('select_klienta');
+            if (select.value === 'NEW') {
+                // Przekierowanie do formularza dodawania klienta
+                window.location.href = "{{ url_for('dodaj_klienta') }}";
+            }
+        }
+
+        // Funkcja liczaca cene
+        function przelicz() {
+            const okresRadios = document.getElementsByName('okres_baza');
+            let okres = 30;
+            for(let r of okresRadios) {
+                if(r.checked) okres = parseInt(r.value);
+            }
+
+            // Cennik
+            const cennik = {7: 50, 30: 150, 90: 360, 365: 1000};
+            let baza = cennik[okres];
+
+            // Pobieramy miasto
+            const selectLok = document.getElementById('id_lokalizacji');
+            const selectedOption = selectLok.options[selectLok.selectedIndex];
+            const miastoNazwa = selectedOption.getAttribute('data-name') || "";
+            const isAll = miastoNazwa.toUpperCase().includes('OPEN') || miastoNazwa.toUpperCase().includes('WSZYSTKIE');
+
+            // Znizki
+            const typ = document.getElementById('typ_znizki').value;
+            const isPromo = document.getElementById('is_promo').checked; 
+
+            let mnoznik = 1.0;
+            
+            if(typ === 'student' || typ === 'senior') mnoznik -= 0.20;
+            if(isAll) mnoznik += 0.20; 
+            
+            // Znizka dla karnetow promocyjnych
+            if(isPromo) mnoznik -= 0.15;
+
+            let cenaKoncowa = baza * mnoznik;
+
+            // Wyswietlanie ceny
+            document.getElementById('txt-baza').innerText = baza + " PLN";
+            let roznica = cenaKoncowa - baza;
+            let znak = roznica > 0 ? "+" : "";
+            document.getElementById('txt-extra').innerText = znak + roznica.toFixed(2) + " PLN";
+            document.getElementById('txt-total').innerText = cenaKoncowa.toFixed(2) + " zł";
+
+            // Podglad nazwy
+            if(isPromo) {
+                document.getElementById('txt-total').classList.add('text-danger');
+            } else {
+                document.getElementById('txt-total').classList.remove('text-danger');
+            }
+
+            const inputData = document.getElementById('data_zakupu');
+            const dataStart = new Date(inputData.value);
+            if (!isNaN(dataStart.getTime())) {
+                const dataKoniec = new Date(dataStart);
+                dataKoniec.setDate(dataStart.getDate() + okres);
+                const opcje = { year: 'numeric', month: '2-digit', day: '2-digit' };
+                document.getElementById('txt-koniec').innerText = dataKoniec.toLocaleDateString('pl-PL', opcje);
+            }
+        }
+
+        
+        przelicz();
+    </script>
+</body>
+</html>

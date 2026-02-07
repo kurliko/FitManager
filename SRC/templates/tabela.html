@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Tabela: {{ nazwa_tabeli }}{% endblock %}
+
+{% block content %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-table text-primary"></i> 
+            <span class="text-capitalize">{{ nazwa_tabeli.replace('_', ' ') }}</span>
+        </h2>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Wróć
+        </a>
+    </div>
+
+    {% if session.get('rola') == 'admin' %}
+        <div class="card mb-4 border-0 shadow-sm bg-light">
+            <div class="card-body">
+                <h6 class="text-muted mb-3"><i class="bi bi-shield-lock"></i> Panel Administratora</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    {% if nazwa_tabeli == 'klienci' %}
+                        <a href="{{ url_for('dodaj_klienta') }}" class="btn btn-success"><i class="bi bi-plus-lg"></i> Klient</a>
+                    {% elif nazwa_tabeli == 'umowy' %}
+                        <a href="{{ url_for('dodaj_umowe') }}" class="btn btn-success"><i class="bi bi-plus-lg"></i> Umowa</a>
+                    {% elif nazwa_tabeli == 'rodzaje_karnetow' %}
+                        <a href="{{ url_for('dodaj_karnet') }}" class="btn btn-success"><i class="bi bi-plus-lg"></i> Karnet</a>
+                    {% elif nazwa_tabeli == 'egzemplarze' %}
+                        <a href="{{ url_for('dodaj_egzemplarz') }}" class="btn btn-success"><i class="bi bi-plus-lg"></i> Sprzęt</a>
+                    {% elif nazwa_tabeli == 'konserwacja' %}
+                        <a href="{{ url_for('dodaj_konserwacje') }}" class="btn btn-warning"><i class="bi bi-cone-striped"></i> Zgłoś Awarię</a>
+                    {% elif nazwa_tabeli in ['lokalizacje', 'katalog_sprzetu'] %}
+                        <a href="/dodaj_rekord/{{ nazwa_tabeli }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Dodaj wpis</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            {% for col in columns %}
+                                <th>{{ col.replace('_', ' ').upper() }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in data %}
+                        <tr>
+                            {% for cell in row %}
+                                <td>{{ cell if cell is not none else '-' }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="{{ columns|length }}" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Brak danych w tej tabeli.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-2 text-end text-muted small">
+        Rekordów: {{ data|length }}
+    </div>
+
+{% endblock %}

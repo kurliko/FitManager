@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Kreator Rodzaju Karnetu</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .price-tag { font-size: 2.5rem; font-weight: bold; color: #0d6efd; }
+        .preview-box { background: #e9ecef; padding: 15px; border-radius: 8px; margin-top: 20px; }
+    </style>
+</head>
+<body class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Definiuj Nowy Rodzaj Karnetu</h2>
+        <a href="/" class="btn btn-outline-secondary">🏠 Menu</a>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card p-4 shadow-sm">
+                <form method="POST">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Dla której lokalizacji?</label>
+                        <select class="form-select" id="id_lokalizacji" name="id_lokalizacji" required onchange="przelicz()">
+                            <option value="" disabled selected>-- Wybierz miasto --</option>
+                            {% for lok in lokalizacje %}
+                                <option value="{{ lok[0] }}" data-name="{{ lok[1] }}">{{ lok[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Długość trwania</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="okres_baza" id="okr7" value="7" onchange="przelicz()">
+                            <label class="btn btn-outline-primary" for="okr7">Tydzień</label>
+
+                            <input type="radio" class="btn-check" name="okres_baza" id="okr30" value="30" checked onchange="przelicz()">
+                            <label class="btn btn-outline-primary" for="okr30">Miesiąc</label>
+
+                            <input type="radio" class="btn-check" name="okres_baza" id="okr90" value="90" onchange="przelicz()">
+                            <label class="btn btn-outline-primary" for="okr90">3 Miesiące</label>
+
+                            <input type="radio" class="btn-check" name="okres_baza" id="okr365" value="365" onchange="przelicz()">
+                            <label class="btn btn-outline-primary" for="okr365">Rok</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Wariant cenowy</label>
+                        <select class="form-select" id="typ_znizki" name="typ_znizki" onchange="przelicz()">
+                            <option value="normalny">Normalny</option>
+                            <option value="student">Student (-20%)</option>
+                            <option value="senior">Senior (-20%)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="is_promo" name="is_promo" onchange="przelicz()">
+                        <label class="form-check-label text-danger fw-bold" for="is_promo">To jest Promocja (-15%)</label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Limit sztuk (Opcjonalne)</label>
+                        <input type="number" class="form-control" name="limit_sprzedazy" placeholder="Zostaw puste, jeśli bez limitu">
+                        <div class="form-text">Wpisz np. 10, aby stworzyć ofertę limitowaną.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mt-3">Utwórz ten typ w bazie</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card p-4 border-primary">
+                <h4 class="text-primary">Podgląd</h4>
+                <hr>
+                <p>System wygeneruje nazwę:</p>
+                <h5 id="nazwa-gen" class="fst-italic text-muted">...</h5>
+                
+                <div class="preview-box text-center">
+                    <small>CENA KATALOGOWA</small>
+                    <div class="price-tag" id="cena-gen">0.00 zł</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function przelicz() {
+            const cennik = {7: 50, 30: 150, 90: 360, 365: 1000};
+            
+            let okres = 30;
+            document.getElementsByName('okres_baza').forEach(r => { if(r.checked) okres = parseInt(r.value); });
+            
+            const selectLok = document.getElementById('id_lokalizacji');
+            const miasto = selectLok.options[selectLok.selectedIndex].getAttribute('data-name') || "Miasto";
+            const typ = document.getElementById('typ_znizki').value;
+            
+            // Pobieramy stan checkboxa
+            const isPromo = document.getElementById('is_promo').checked;
+
+            let cena = cennik[okres];
+            let mnoznik = 1.0;
+            if(typ === 'student' || typ === 'senior') mnoznik -= 0.20;
+            if(miasto.toUpperCase().includes('OPEN') || miasto.toUpperCase().includes('WSZYSTKIE')) mnoznik += 0.20;
+            
+            // Aplikujemy zniżkę
+            if(isPromo) mnoznik -= 0.15;
+
+            let finalPrice = cena * mnoznik;
+
+            let nazwa = `Karnet ${okres}dni ${typ.charAt(0).toUpperCase() + typ.slice(1)} - ${miasto}`;
+            
+            // Dopisek do nazwy
+            if(isPromo) nazwa += " [PROMO]";
+
+            document.getElementById('cena-gen').innerText = finalPrice.toFixed(2) + " zł";
+            document.getElementById('nazwa-gen').innerText = nazwa;
+        }
+        
+        // Start
+        przelicz();
+    </script>
+</body>
+</html>
